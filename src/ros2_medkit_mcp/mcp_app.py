@@ -12,6 +12,7 @@ from typing import Any
 
 from mcp.server import Server
 from mcp.types import Resource, TextContent, Tool
+from pydantic import ValidationError
 
 from ros2_medkit_mcp.client import SovdClient, SovdClientError
 from ros2_medkit_mcp.config import Settings
@@ -3265,6 +3266,9 @@ def register_tools(
                     return await plugin.call_tool(normalized_name, arguments)
                 return format_error(f"Unknown tool: {name}")
 
+        except ValidationError as e:
+            logger.warning("Input validation failed for tool %s: %s", name, e)
+            raise ValueError(f"Input validation error: {e}") from e
         except SovdClientError as e:
             error_msg = str(e)
             if e.request_id:

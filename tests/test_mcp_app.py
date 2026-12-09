@@ -513,3 +513,15 @@ class TestLifecycleToolDispatch:
         assert route.call_count == 1
         assert json.loads(_tool_text(result)) == {}
         await client.close()
+
+    async def test_sovd_alias_invalid_args_returns_input_validation_error(
+        self, client: SovdClient
+    ) -> None:
+        result = await _call_registered_tool(
+            client,
+            "sovd_status_set",
+            {"entity_type": "apps", "entity_id": "motor"},
+        )
+        assert result.isError is True
+        assert _tool_text(result).startswith("Input validation error:")
+        await client.close()
